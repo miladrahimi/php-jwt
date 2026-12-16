@@ -38,6 +38,13 @@ class Ed448PrivateKey
             throw new InvalidKeyException(openssl_error_string() ?: 'The key is not valid.');
         }
 
+        // OpenSSL signs and verifies with whatever algorithm the key belongs to, so a key of another type (such as
+        // RSA) would otherwise work under the `Ed448` name.
+        $details = openssl_pkey_get_details($resource);
+        if (!is_array($details) || $details['type'] !== OPENSSL_KEYTYPE_ED448) {
+            throw new InvalidKeyException('The key is not an Ed448 key.');
+        }
+
         $this->resource = $resource;
 
         $this->id = $id;

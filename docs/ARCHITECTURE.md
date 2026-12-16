@@ -111,7 +111,8 @@ with `name()` (all built-in verifiers implement it).
   `openssl_pkey_get_private`); public keys `(string $key, ?string $id)`, `openssl_pkey_get_public`.
   Failures throw `InvalidKeyException`.
   RSA and ECDSA key classes are identical; the curve comes from the key material.
-  The `Ed448*` pair additionally throws `InvalidKeyException` when `OPENSSL_KEYTYPE_ED448` is undefined
+  The `Ed448*` pair additionally throws `InvalidKeyException` when the key is of another type (OpenSSL would
+  sign with it anyway, under the wrong `alg`), and when `OPENSSL_KEYTYPE_ED448` is undefined
   (PHP below 8.4, or an OpenSSL without Ed448).
 
 ### `VerifierFactory`

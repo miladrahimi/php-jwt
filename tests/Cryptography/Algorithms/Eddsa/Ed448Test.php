@@ -95,17 +95,26 @@ class Ed448Test extends TestCase
     }
 
     /**
-     * An X448 key loads fine but cannot sign, so OpenSSL fails and the exception carries its error message.
+     * OpenSSL cannot sign with an X448 key, so it fails and the exception carries its error message. The key class
+     * rejects such a key, so a subclass slips it in.
      *
      * @throws Throwable
      */
     public function test_sign_with_a_non_signing_key_it_should_carry_the_openssl_error()
     {
+        $privateKey = new class (__DIR__ . '/../../../../assets/keys/ed448-private.pem') extends Ed448PrivateKey {
+            public function getResource()
+            {
+                return openssl_pkey_get_private(
+                    file_get_contents(__DIR__ . '/../../../../assets/keys/x448-private.pem')
+                );
+            }
+        };
+        $signer = new Ed448Signer($privateKey);
+
         while (openssl_error_string() !== false) {
             continue;
         }
-
-        $signer = new Ed448Signer(new Ed448PrivateKey(__DIR__ . '/../../../../assets/keys/x448-private.pem'));
 
         try {
             $signer->sign('Text');
