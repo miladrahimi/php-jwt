@@ -67,7 +67,7 @@ class MlDsaPublicKeyTest extends TestCase
     }
 
     /**
-     * The exception names the OpenSSL floor and carries the underlying error explaining why the key was rejected.
+     * OpenSSL below 3.5 reports the same error for ML-DSA keys, so the exception names that floor next to it.
      *
      * @throws Throwable
      */
@@ -75,12 +75,15 @@ class MlDsaPublicKeyTest extends TestCase
     {
         $this->requireMlDsaSupport();
 
-        while (openssl_error_string() !== false) {
-            continue;
-        }
+        // Leave an unrelated error behind, which must not be the one reported.
+        $rsaKey = openssl_pkey_get_private(file_get_contents(__DIR__ . '/../../../assets/keys/rsa-private.pem'));
+        openssl_pkey_export($rsaKey, $encrypted, 'secret');
+        $this->assertFalse(openssl_pkey_get_private($encrypted, 'wrong'));
 
         $this->expectException(InvalidKeyException::class);
-        $this->expectExceptionMessageMatches('/^The key is not valid, or OpenSSL is older than 3\.5\. error:/');
+        $this->expectExceptionMessageMatches(
+            '/^The key is not valid, or OpenSSL is older than 3\.5\. error:.+unsupported$/'
+        );
         new MlDsaPublicKey('Invalid Key!');
     }
 

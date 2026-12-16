@@ -32,12 +32,21 @@ class MlDsaPublicKey
 
         $content = is_file($key) ? (string)file_get_contents($key) : $key;
 
+        // Drop errors left by earlier OpenSSL calls: the first one reported below must be about this key.
+        while (openssl_error_string() !== false) {
+            continue;
+        }
+
         $resource = openssl_pkey_get_public($content);
         if ($resource === false) {
-            // OpenSSL below 3.5 reports only a generic decoder error for ML-DSA keys, so the message names the floor.
-            throw new InvalidKeyException(
-                'The key is not valid, or OpenSSL is older than 3.5. ' . openssl_error_string()
-            );
+            $error = openssl_error_string() ?: 'The key is not valid.';
+
+            // OpenSSL below 3.5 reports an ML-DSA key as unsupported, exactly like content that is not a key at all.
+            if (strpos($error, 'DECODER routines::unsupported') !== false) {
+                $error = 'The key is not valid, or OpenSSL is older than 3.5. ' . $error;
+            }
+
+            throw new InvalidKeyException($error);
         }
 
         $this->resource = $resource;
