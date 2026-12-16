@@ -65,9 +65,12 @@ Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — read it before t
   `EdDsa*` classes, changing only the `alg` name to the RFC 9864 fully-specified `Ed25519`.
 - **Ed448** — RFC 9864, Curve448 via OpenSSL (`openssl_sign`/`openssl_verify` with digest `0`); needs PHP 8.4+
   — the `Ed448*` key classes enforce that by requiring `OPENSSL_KEYTYPE_ED448` at construction.
+- **ML-DSA** (`ML-DSA-44/65/87`) — RFC 9964, post-quantum; split; OpenSSL with digest `0` like Ed448, plus a
+  signature-length check that ties the key to the algorithm. Needs PHP 8.4+ **and** OpenSSL 3.5+ — the `MlDsa*`
+  key classes enforce that at construction.
 
-Keys: string-content (`HmacKey`, `EdDsa*` — `getContent()`) or OpenSSL (`Rsa*`, `Ecdsa*`, `Ed448*` —
-`getResource()`, accept a file path **or** inline PEM).
+Keys: string-content (`HmacKey`, `EdDsa*` — `getContent()`) or OpenSSL (`Rsa*`, `Ecdsa*`, `Ed448*`,
+`MlDsa*` — `getResource()`, accept a file path **or** inline PEM).
 
 ## Conventions
 

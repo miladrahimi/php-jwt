@@ -65,6 +65,8 @@
                 "MiladRahimi\\Jwt\\Cryptography\\Keys\\EcdsaPublicKey::__construct",
                 "MiladRahimi\\Jwt\\Cryptography\\Keys\\Ed448PrivateKey::__construct",
                 "MiladRahimi\\Jwt\\Cryptography\\Keys\\Ed448PublicKey::__construct",
+                "MiladRahimi\\Jwt\\Cryptography\\Keys\\MlDsaPrivateKey::__construct",
+                "MiladRahimi\\Jwt\\Cryptography\\Keys\\MlDsaPublicKey::__construct",
                 "MiladRahimi\\Jwt\\Cryptography\\Keys\\RsaPrivateKey::__construct",
                 "MiladRahimi\\Jwt\\Cryptography\\Keys\\RsaPublicKey::__construct",
                 // `(string)$this->value` under an is_scalar() guard: string interpolation performs the exact

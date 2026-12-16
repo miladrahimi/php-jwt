@@ -99,12 +99,19 @@ with `name()` (all built-in verifiers implement it).
   accepts since 8.4. `Ed448PrivateKey`/`Ed448PublicKey` gate the whole algorithm at construction by requiring
   the `OPENSSL_KEYTYPE_ED448` constant (defined exactly when PHP 8.4+ is built against an OpenSSL with Ed448),
   so the signer/verifier themselves stay guard-free.
+- **ML-DSA** (`Algorithms/MlDsa/`) — FIPS 204 post-quantum signatures under their RFC 9964 names. Split
+  `AbstractMlDsaSigner`/`AbstractMlDsaVerifier`; `MlDsa44/65/87*` set only `$name`. Runs on OpenSSL exactly like
+  Ed448 (digest `0`); output is already JWS form, with the empty context string RFC 9964 §5 requires.
+  OpenSSL signs with whatever algorithm the key belongs to, and PHP reports every ML-DSA key as type `-1`, so
+  both sides compare the signature length with `signatureSize()` (2420, 3309, or 4627 bytes) — distinct per
+  parameter set — to stop a key of another parameter set or family from being used under the wrong `alg`.
+  Signing is randomized (OpenSSL's default, recommended by FIPS 204), so signatures differ on every call.
 
 ### Keys (`Cryptography/Keys/`)
 
 - **String-content** — `HmacKey`, `EdDsaPrivateKey`, `EdDsaPublicKey`: `__construct(string $key, ?string $id)`,
   `getContent()`, no file I/O.
-- **OpenSSL** — `Rsa*`, `Ecdsa*`, `Ed448*`: `getResource()` (`OpenSSLAsymmetricKey`/resource, typed `mixed`).
+- **OpenSSL** — `Rsa*`, `Ecdsa*`, `Ed448*`, `MlDsa*`: `getResource()` (`OpenSSLAsymmetricKey`/resource, typed `mixed`).
   All load identically — `is_file($key) ? file_get_contents(...) : $key` — so a **file path or inline
   PEM** both work.
   Private keys add a passphrase (`(string $key, string $passphrase = '', ?string $id)`,
@@ -113,6 +120,8 @@ with `name()` (all built-in verifiers implement it).
   RSA and ECDSA key classes are identical; the curve comes from the key material.
   The `Ed448*` pair additionally throws `InvalidKeyException` when `OPENSSL_KEYTYPE_ED448` is undefined
   (PHP below 8.4, or an OpenSSL without Ed448).
+  The `MlDsa*` pair serves all three parameter sets. It checks the same constant as a stand-in for PHP 8.4, as
+  PHP defines none for ML-DSA; an OpenSSL below 3.5 then fails to load the key, which the message points out.
 
 ### `VerifierFactory`
 

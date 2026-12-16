@@ -15,6 +15,8 @@ use MiladRahimi\Jwt\Cryptography\Algorithms\Eddsa\Ed448Verifier;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Eddsa\EdDsaSigner;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Eddsa\EdDsaVerifier;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Hmac\HS256;
+use MiladRahimi\Jwt\Cryptography\Algorithms\MlDsa\MlDsa65Signer;
+use MiladRahimi\Jwt\Cryptography\Algorithms\MlDsa\MlDsa65Verifier;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Rsa\RS256Signer;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Rsa\RS256Verifier;
 use MiladRahimi\Jwt\Cryptography\Algorithms\RsaPss\PS256Signer;
@@ -26,6 +28,8 @@ use MiladRahimi\Jwt\Cryptography\Keys\Ed448PublicKey;
 use MiladRahimi\Jwt\Cryptography\Keys\EdDsaPrivateKey;
 use MiladRahimi\Jwt\Cryptography\Keys\EdDsaPublicKey;
 use MiladRahimi\Jwt\Cryptography\Keys\HmacKey;
+use MiladRahimi\Jwt\Cryptography\Keys\MlDsaPrivateKey;
+use MiladRahimi\Jwt\Cryptography\Keys\MlDsaPublicKey;
 use MiladRahimi\Jwt\Cryptography\Keys\RsaPrivateKey;
 use MiladRahimi\Jwt\Cryptography\Keys\RsaPublicKey;
 use MiladRahimi\Jwt\Exceptions\InvalidTokenException;
@@ -234,6 +238,28 @@ class ExamplesTest extends TestCase
         // Parse the token
         $publicKey = new Ed448PublicKey(__DIR__ . '/../assets/keys/ed448-public.pem');
         $verifier = new Ed448Verifier($publicKey);
+        $parser = new Parser($verifier);
+        $claims = $parser->parse($jwt);
+
+        $this->assertEquals(['id' => 666, 'is-admin' => true], $claims);
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function test_ml_dsa_algorithm()
+    {
+        $this->requireMlDsaSupport();
+
+        // Generate a token
+        $privateKey = new MlDsaPrivateKey(__DIR__ . '/../assets/keys/ml-dsa-65-private.pem');
+        $signer = new MlDsa65Signer($privateKey);
+        $generator = new Generator($signer);
+        $jwt = $generator->generate(['id' => 666, 'is-admin' => true]);
+
+        // Parse the token
+        $publicKey = new MlDsaPublicKey(__DIR__ . '/../assets/keys/ml-dsa-65-public.pem');
+        $verifier = new MlDsa65Verifier($publicKey);
         $parser = new Parser($verifier);
         $claims = $parser->parse($jwt);
 

@@ -19,6 +19,7 @@ Supported algorithms:
 * **RSA-PSS**: `PS256`, `PS384`, and `PS512`
 * **ECDSA**: `ES256`, `ES256K`, `ES384`, and `ES512`
 * **EdDSA**: `EdDSA` and `Ed25519` (require the `sodium` PHP extension), and `Ed448` (requires PHP 8.4+)
+* **ML-DSA** (post-quantum): `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87` (require PHP 8.4+ and OpenSSL 3.5+)
 
 Supported features:
 * Built-in and custom validations
@@ -270,6 +271,46 @@ $claims = $parser->parse($jwt);
 
 print_r($claims); // ['id' => 13, 'is-admin' => true]
 ```
+
+### ML-DSA Algorithms
+
+ML-DSA ([FIPS 204](https://csrc.nist.gov/pubs/fips/204/final), [RFC 9964](https://datatracker.ietf.org/doc/rfc9964/)) is a signature scheme designed to resist attacks by quantum computers.
+It comes in three strengths: `ML-DSA-44`, `ML-DSA-65`, and `ML-DSA-87`.
+It requires PHP 8.4 or later with OpenSSL 3.5 or later; otherwise, creating the keys throws an exception.
+The keys are PEM files (or inline PEM strings), which you can generate with the OpenSSL CLI:
+
+```shell
+openssl genpkey -algorithm ML-DSA-65 -out ml-dsa-65-private.pem
+openssl pkey -in ml-dsa-65-private.pem -pubout -out ml-dsa-65-public.pem
+```
+
+```php
+use MiladRahimi\Jwt\Cryptography\Algorithms\MlDsa\MlDsa65Signer;
+use MiladRahimi\Jwt\Cryptography\Algorithms\MlDsa\MlDsa65Verifier;
+use MiladRahimi\Jwt\Cryptography\Keys\MlDsaPrivateKey;
+use MiladRahimi\Jwt\Cryptography\Keys\MlDsaPublicKey;
+use MiladRahimi\Jwt\Generator;
+use MiladRahimi\Jwt\Parser;
+
+// Generate a token
+$privateKey = new MlDsaPrivateKey('/path/to/ml-dsa-65-private.pem');
+$signer = new MlDsa65Signer($privateKey);
+$generator = new Generator($signer);
+$jwt = $generator->generate(['id' => 13, 'is-admin' => true]);
+
+// Parse the token
+$publicKey = new MlDsaPublicKey('/path/to/ml-dsa-65-public.pem');
+$verifier = new MlDsa65Verifier($publicKey);
+$parser = new Parser($verifier);
+$claims = $parser->parse($jwt);
+
+print_r($claims); // ['id' => 13, 'is-admin' => true]
+```
+
+The same key classes work for all three algorithms, but each key belongs to exactly one of them: an `ML-DSA-65` key only works with `MlDsa65Signer` and `MlDsa65Verifier`.
+
+Please note that ML-DSA signatures are large: they add about 3.2 KB (`ML-DSA-44`), 4.4 KB (`ML-DSA-65`), or 6.2 KB (`ML-DSA-87`) to every token.
+Such tokens do not fit in a cookie (except small `ML-DSA-44` ones) and may exceed the HTTP header limits of your web server or proxy.
 
 ### Validation
 

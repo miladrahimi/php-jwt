@@ -26,6 +26,10 @@ class ExamplesScriptsTest extends TestCase
                 continue; // Ed448 needs PHP 8.4+ with OpenSSL Ed448 support
             }
 
+            if (strpos($name, 'ml-dsa-') === 0 && !$this->supportsMlDsa()) {
+                continue; // ML-DSA needs PHP 8.4+ with OpenSSL 3.5+
+            }
+
             $output = [];
             $exitCode = 0;
             exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' 2>&1', $output, $exitCode);
