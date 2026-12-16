@@ -10,10 +10,14 @@ use MiladRahimi\Jwt\Cryptography\Algorithms\Eddsa\Ed25519Verifier;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Eddsa\Ed448Verifier;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Eddsa\EdDsaVerifier;
 use MiladRahimi\Jwt\Cryptography\Algorithms\Hmac\HS256;
+use MiladRahimi\Jwt\Cryptography\Algorithms\MlDsa\MlDsa44Verifier;
+use MiladRahimi\Jwt\Cryptography\Algorithms\MlDsa\MlDsa65Verifier;
+use MiladRahimi\Jwt\Cryptography\Algorithms\MlDsa\MlDsa87Verifier;
 use MiladRahimi\Jwt\Cryptography\Keys\EcdsaPublicKey;
 use MiladRahimi\Jwt\Cryptography\Keys\Ed448PublicKey;
 use MiladRahimi\Jwt\Cryptography\Keys\EdDsaPublicKey;
 use MiladRahimi\Jwt\Cryptography\Keys\HmacKey;
+use MiladRahimi\Jwt\Cryptography\Keys\MlDsaPublicKey;
 use MiladRahimi\Jwt\Parser;
 use Throwable;
 
@@ -150,5 +154,37 @@ class InteropTest extends TestCase
         $verifier->verify($signingInput, $signature);
 
         $this->assertTrue(true);
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: class-string}>
+     */
+    public function rfc9964Examples(): array
+    {
+        return [
+            'ML-DSA-44' => ['ml-dsa-44', MlDsa44Verifier::class],
+            'ML-DSA-65' => ['ml-dsa-65', MlDsa65Verifier::class],
+            'ML-DSA-87' => ['ml-dsa-87', MlDsa87Verifier::class],
+        ];
+    }
+
+    /**
+     * Verifies the ML-DSA example signatures from RFC 9964 Appendix A.1. The test key pairs are generated from the
+     * all-zero seed the appendix uses, so their public keys are the appendix's own.
+     *
+     * @dataProvider rfc9964Examples
+     * @throws Throwable
+     */
+    public function test_verify_the_rfc9964_ml_dsa_example_signature(string $name, string $verifierClass)
+    {
+        $this->requireMlDsaSupport();
+
+        $jws = trim(file_get_contents(__DIR__ . "/../assets/jws/rfc9964-$name.jws"));
+        [$header, $payload, $signature] = explode('.', $jws);
+
+        $verifier = new $verifierClass(new MlDsaPublicKey(__DIR__ . "/../assets/keys/$name-public.pem"));
+        $verifier->verify("$header.$payload", (new SafeBase64Parser())->decode($signature));
+
+        $this->assertSame($verifier->name(), json_decode((new SafeBase64Parser())->decode($header), true)['alg']);
     }
 }

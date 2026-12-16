@@ -42,6 +42,8 @@ header `alg` contradicts `name()`.
    does for `ext-sodium`). For a PHP-version floor, guard at key construction instead, as the `Ed448*` keys do
    with `defined('OPENSSL_KEYTYPE_ED448')` — a capability check keeps mutants killable where a
    `PHP_VERSION_ID` comparison would not.
+   OpenSSL picks the algorithm from the key, so make sure a key of another type cannot sign under your `alg` name,
+   as `AbstractMlDsaSigner` does by checking the signature length.
 5. **Tests** under `tests/Cryptography/...` following [`TESTING.md`](TESTING.md); test keys go in `assets/keys/`.
 6. **Docs**: add to the README's algorithm list with an example and a round-trip in `tests/ExamplesTest.php`.
 

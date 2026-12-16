@@ -34,4 +34,20 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
             'zWb5oOGhQNCf39ahmFofCRJhzWTFFPMdKrzro5XGq5U',
         ]);
     }
+
+    /**
+     * Checks whether the runtime can load and use ML-DSA keys: PHP 8.4+ (`OPENSSL_KEYTYPE_ED448` stands in for it)
+     * built against OpenSSL 3.5+.
+     */
+    protected function supportsMlDsa(): bool
+    {
+        return defined('OPENSSL_KEYTYPE_ED448') && OPENSSL_VERSION_NUMBER >= 0x30500000;
+    }
+
+    protected function requireMlDsaSupport(): void
+    {
+        if (!$this->supportsMlDsa()) {
+            $this->markTestSkipped('ML-DSA requires PHP 8.4 or later with OpenSSL 3.5 or later.');
+        }
+    }
 }
