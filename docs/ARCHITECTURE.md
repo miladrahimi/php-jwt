@@ -122,7 +122,8 @@ with `name()` (all built-in verifiers implement it).
   sign with it anyway, under the wrong `alg`), and when `OPENSSL_KEYTYPE_ED448` is undefined
   (PHP below 8.4, or an OpenSSL without Ed448).
   The `MlDsa*` pair serves all three parameter sets. It checks the same constant as a stand-in for PHP 8.4, as
-  PHP defines none for ML-DSA; an OpenSSL below 3.5 then fails to load the key, which the message points out.
+  PHP defines none for ML-DSA. An OpenSSL below 3.5 then fails to load the key with the same "unsupported" error as
+  content that is not a key, so only that error's message mentions the OpenSSL version.
 
 ### `VerifierFactory`
 
