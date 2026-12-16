@@ -53,7 +53,7 @@ Override `setUp()` only by calling `parent::setUp()` first.
 ## Key assets (`assets/keys/`)
 
 Test-only keys: `rsa-*.pem`, `ecdsa256/256k/384/512` pairs, `ed25519.sec`/`.pub` (raw base64 — decode before
-use), `ed448-*.pem`, `x448-private.pem` (loads but cannot sign — Ed448's signing-failure case), and
+use), `ed448-*.pem`, `x448-private.pem` (cannot sign — Ed448's signing-failure case), and
 `assets/file.empty` for invalid-key cases.
 The Ed448 interop vector in `tests/InteropTest.php` is signed with `ed448-private.pem` via the OpenSSL CLI —
 regenerate the keys and the vector together or not at all.

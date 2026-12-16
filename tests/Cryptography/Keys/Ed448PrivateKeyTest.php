@@ -91,6 +91,33 @@ class Ed448PrivateKeyTest extends TestCase
     }
 
     /**
+     * @return array<string, array{0: string}>
+     */
+    public function keysOfOtherTypes(): array
+    {
+        return [
+            'RSA' => ['rsa-private.pem'],
+            'ECDSA' => ['ecdsa256-private.pem'],
+            'X448' => ['x448-private.pem'],
+        ];
+    }
+
+    /**
+     * OpenSSL uses the algorithm of the key it is given, so any other key would work under the `Ed448` name.
+     *
+     * @dataProvider keysOfOtherTypes
+     * @throws Throwable
+     */
+    public function test_with_a_key_of_another_type_it_should_fail(string $keyFile)
+    {
+        $this->requireEd448Support();
+
+        $this->expectException(InvalidKeyException::class);
+        $this->expectExceptionMessage('The key is not an Ed448 key.');
+        new Ed448PrivateKey(__DIR__ . '/../../../assets/keys/' . $keyFile);
+    }
+
+    /**
      * On runtimes without Ed448 support (PHP below 8.4), construction fails fast with a clear message.
      *
      * @throws Throwable
